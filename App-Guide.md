@@ -54,7 +54,7 @@ If you scroll down, you will see even more data.
 
 That data includes humidity, wind speed, pressure, visibility and the UV index.
 
-The colours of the text and the gauges will change depending on the amount of a unit of measurement.
+The colours of the text and the gauges will change depending on the physical quantity.
 
 You can also see cards for sunrise/sunset and the air quality index, but those currently don't work. The sunset card is empty, and the AQI data is hardcoded in.
 
