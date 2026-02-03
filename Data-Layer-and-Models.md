@@ -9,7 +9,7 @@ The UI layer uses `Forecast` models (records) for binding.
   - [📄 GeocodingResult](#-geocodingresult)
   - [📄 WeatherResponse](#-weatherresponse)
   - [📄 WeatherCode enum](#-weathercode-enum)
-  - [🖼️ Presentation models](#️-presentation-models)
+  - [🗃️ Presentation models](#️-presentation-models)
     - [📄 Hourly and Daily Forecasts](#-hourly-and-daily-forecasts)
     - [📄 TodayForecast](#-todayforecast)
   - [✨ Visual examples](#-visual-examples)
@@ -163,7 +163,7 @@ public enum WeatherCode
     }
 ```
 
-## 🖼️ Presentation models
+## 🗃️ Presentation models
 Presentation models are used for presenting data. They help in making code readable and specifically in the application they're found in the form of:
 - `TodayForecast`
 - `DailyForecast`
