@@ -1,10 +1,24 @@
-# Models
+# 🗃️ Models
 A standard weather forecast API takes in only `latitude` and `longitude` data, not city names. As such, it's important to use a geocoding API that maps city names to coordinates, enabling users to search their locations and the weather API to utilize coordinates.
- 
 
-### GeocodingResult
+The application uses two JSON DTO models: `GeocodingResponse` and `WeatherResponse`.
+
+The UI layer uses `Forecast` models (records) for binding.
+
+- [🗃️ Models](#️-models)
+  - [📄 GeocodingResult](#-geocodingresult)
+  - [📄 WeatherResponse](#-weatherresponse)
+  - [📄 WeatherCode enum](#-weathercode-enum)
+  - [🖼️ Presentation models](#️-presentation-models)
+    - [📄 Hourly and Daily Forecasts](#-hourly-and-daily-forecasts)
+    - [📄 TodayForecast](#-todayforecast)
+  - [✨ Visual examples](#-visual-examples)
+
+
+## 📄 GeocodingResult
 `GeocodingResult` is a result from the Geocoding API, containing valuable information, specifically `name` and `country` referring to the names of the city and country, and most importantly: `latitude` and `longitude` coordinates to obtain a `WeatherResponse` for weather data.
 
+It contains a bindable property `Favorite` for use in `FavoriteService` and UI layer.
 
 ```csharp
 public class GeocodingResponse // Root
@@ -12,9 +26,9 @@ public class GeocodingResponse // Root
     public GeocodingResult[] results { get; set; }
 }
 
-public class GeocodingResult
+public class GeocodingResult : INotifyPropertyChanged
 {
-
+    public int id { get; set; }
     public string name { get; set; } // contains the name of a city 
     public double latitude { get; set; }
     public double longitude { get; set; }
@@ -22,11 +36,26 @@ public class GeocodingResult
     // other properties...
 
     public Location Coordinates => new(latitude, longitude, elevation);
+
+    private bool _favorite;
+    public bool Favorite
+    {
+        get => _favorite;
+        set { _favorite = value; OnPropertyChanged(nameof(Favorite)); }
+    }
+
+    // https://stackoverflow.com/questions/47272182/how-to-convert-two-letter-country-codes-to-flag-emojis
+    public static string CountryCodeToFlagEmoji(string country)
+        => string.Concat(country.ToUpper().Select(code => char.ConvertFromUtf32(code + 0x1F1E6 - 0x41)));
+
+    public event PropertyChangedEventHandler PropertyChanged;
+    protected void OnPropertyChanged(string name) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 ```
 
-### WeatherResponse
-`WeatherResponse` is a result from the Weather API. It contains a plethora of meteorological data for use in the application.
+## 📄 WeatherResponse
+`WeatherResponse` is a result from the Weather API. It contains a plethora of meteorological data.
 
 - `Current` represents weather data associated today.
 - `Hourly` represents every hour in the next 24 hours.
@@ -80,7 +109,7 @@ public class Daily // each array only contains 3 elements for: today, tomorrow, 
 }
 ```
 
-### WeatherCode
+## 📄 WeatherCode enum
 The Weather API uses integer weather codes to describe the weather state, such as it being rainy, cloudy, etc.
 `enum WeatherCode` maps these integer codes to human-readable descriptions, and additionally provides two extensions to convert them into a more human-friendly description or return a string featuring a link to the image.
 
@@ -107,7 +136,7 @@ public enum WeatherCode
     Unknown = 999
 }
 ```
-`WeatherCode` provides two useful extensions, for usage in the UI layer.
+`WeatherCode` provides two useful extensions for usage in the UI layer.
 ```csharp
     // returns a string pointing to the image file for the icon
     public static string ToIconSource(this WeatherCode code)
@@ -134,15 +163,14 @@ public enum WeatherCode
     }
 ```
 
-## Presentation models
-Presentation models are primarily used for presenting data. They greatly help in making code readable and digestible, and specifically in the application they're found in the form of:
+## 🖼️ Presentation models
+Presentation models are used for presenting data. They help in making code readable and specifically in the application they're found in the form of:
 - `TodayForecast`
 - `DailyForecast`
 - `HourlyForecast`
 
-Compared to the data models mentioned previously, presentation models are more lax as they serve the UI, as such models like `TodayForecast` have plenty of miscellaneous properties, such as making colors for certain UI elements.
-
-`DailyForecast` `HourlyForecast` is best paired with an `ObservableCollection` which can hold the data, and then be presented in the UI layer using `BindableLayout`.
+### 📄 Hourly and Daily Forecasts
+ `HourlyForecast` and `DailyForecast` are best paired with an `ObservableCollection` that hold data, and then be presented in the UI layer using a `BindableLayout`.
 
 ```csharp
 public record HourlyForecast
@@ -181,7 +209,7 @@ public record DailyForecast
 }
 ```
 
-### TodayForecast
+### 📄 TodayForecast
 ```TodayForecast``` has a plethora of properties, notably holding percentages *(0.0 to 1.0)* and `Color` objects. Percents and `Color`s are used in the UI layer to color radial meters and text related to the data, and such radial meters are based on a percentile value of `0.0` to `1.0`
 
 ```csharp
@@ -216,7 +244,9 @@ public record TodayForecast
 }
 ```
 
+## ✨ Visual examples
+
 <img width="181" height="153" alt="image" src="https://github.com/user-attachments/assets/b12c742d-5110-4cae-bbcf-cb4954e3b3a3" />
 <img width="182" height="116" alt="image" src="https://github.com/user-attachments/assets/0e81b7c3-50f1-436d-bd07-460d8544d321" />
 
-*These images highlight the usage of `TodayForecast` presentation model in the UI layer.*
+  *`TodayForecast` presentation model in the UI layer.*

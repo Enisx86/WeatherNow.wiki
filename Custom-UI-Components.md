@@ -1,10 +1,19 @@
+# 🧰 Custom UI Components
 The project uses homemade custom UI components, also known as controls, to make certain complex elements easy to use and be reuseable across multiple pages.
 
 Specifically, the project has two custom controls as of now:
 - `ProgressMeter`
 - `FloatingNavbar`
 
-# Requirements
+- [🧰 Custom UI Components](#-custom-ui-components)
+  - [📌 Requirements](#-requirements)
+  - [🖼️ Progress Meter](#️-progress-meter)
+    - [📝 Drawing](#-drawing)
+  - [🖼️ Floating Navbar](#️-floating-navbar)
+  - [🛠️ Registering routes](#️-registering-routes)
+
+
+## 📌 Requirements
 To use custom components, a reference to the `Controls` namespace has to be made in a page.
 ```csharp
 <ContentPage
@@ -13,7 +22,7 @@ To use custom components, a reference to the `Controls` namespace has to be made
     x:Class="WeatherNow.MainPage">
 ```
 
-# Progress Meter
+## 🖼️ Progress Meter
 The `ProgressMeter` is a radial progress meter that creates a visual gauge based on a percentage from `0.0` to `1.0`, with varying colors.
 
 For example:
@@ -23,7 +32,7 @@ For example:
 
 <img width="181" height="153" alt="image" src="https://github.com/user-attachments/assets/b12c742d-5110-4cae-bbcf-cb4954e3b3a3" />
 
-`ProgressMeter` provides these bindable properties for additional customization, but `Progress` `ProgressColor` properties are most used.
+`ProgressMeter` provides these bindable properties for additional customization:
 
 ```csharp
     public double Progress // percentile 0.0 to 1.0 (0% to 100%)
@@ -51,11 +60,13 @@ For example:
     }
 ```
 
-### Drawing
+### 📝 Drawing
 Drawing logic for the meter is located in `Drawables/MeterDrawable.cs` and implements the interface `IDrawable` to render it in a `GraphicsView`.
 It works by calculating the parent container size, then using `DrawCircle()` to draw an empty gray circle, after which the `DrawArc()` method is used to fill in the empty circle with a colored progress ring.
 
-# Floating Navbar
+Credits: https://medium.com/@jasper76/creating-a-circular-progress-bar-in-net-maui-22f2f30565fc
+
+## 🖼️ Floating Navbar
 `FloatingNavbar` is a floating navbar located on the bottom of a page, featuring navigation buttons. The `FloatingNavbar` allows content to be rendered behind it using `ZIndex` property, at the cost of forcing the page to use a specific `Grid` layout, an example can be viewed in `FloatingNavbar.xaml`
 
 ```xml
@@ -74,8 +85,6 @@ It works by calculating the parent container size, then using `DrawCircle()` to 
 For unknown reasons, .NET MAUI refuses to render content behind or results in buggy visuals when using other layouts, as such, using `FloatingNavbar` locks the page in the aforementioned layout.
 
 The `FloatingNavbar` provides one bindable property named `ActiveTab` which designates which page it's located on.
-
-Credits: https://medium.com/@jasper76/creating-a-circular-progress-bar-in-net-maui-22f2f30565fc
 
 ```csharp
     public static readonly BindableProperty ActiveTabProperty =
@@ -111,7 +120,7 @@ For example:
     }
 ```
 
-### Registering routes
+## 🛠️ Registering routes
 Registering a route is necessary for navigation methods, and a route can be registered in `AppShell.xaml`.
 For example:
 

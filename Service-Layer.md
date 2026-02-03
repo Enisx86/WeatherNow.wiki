@@ -1,5 +1,22 @@
-# Service Layer
-In WeatherNow, one service called `CompanyService` is used for obtaining geocoding and weather data, and it implements the `IService` interface.
+# ⚙️ Service Layer
+In WeatherNow, there are two services: `WeatherService` and `FavoriteService`.
+
+`WeatherService` gets and parses geocoding and metereological data from the API, and `FavoriteService` fetches and saves favorited cities by the user.
+
+📝 Note: `WeatherService` requires internet access, whereas `FavoriteService` is local and offline, saving a cache of the city data.
+
+- [⚙️ Service Layer](#️-service-layer)
+  - [📋 WeatherService](#-weatherservice)
+    - [🏷️ GetGeocodedCitiesAsync(string cityName)](#️-getgeocodedcitiesasyncstring-cityname)
+    - [🏷️ GetWeatherAsync(double latitude, double longitude)](#️-getweatherasyncdouble-latitude-double-longitude)
+  - [📋 FavoriteService](#-favoriteservice)
+    - [🏷️ GetFavorites()](#️-getfavorites)
+    - [🏷️ ToggleFavorite(GeocodingResult city)](#️-togglefavoritegeocodingresult-city)
+    - [🏷️ IsFavorite(GeocodingResult city)](#️-isfavoritegeocodingresult-city)
+  - [🛠️ Registering the service](#️-registering-the-service)
+
+## 📋 WeatherService
+This service implements the `IWeatherService˙ interface. It contains methods for both geocoding and metereological data.
 
 ```csharp
 public interface IWeatherService
@@ -24,7 +41,10 @@ public class WeatherService : IWeatherService
 }
 ```
 
-`GetGeocodedCitiesAsync(string cityName)` returns a `GeocodingResult[]` consisting of 10 or less locations that the API has found after searching, returning `null` if it found nothing.
+### 🏷️ GetGeocodedCitiesAsync(string cityName)
+Returns a `GeocodingResult[]` consisting of 10 or less locations that the API has found after searching.
+
+Returns `null` if it found nothing.
 
 ```csharp
     public async Task<GeocodingResult[]> GetGeocodedCitiesAsync(string cityName)
@@ -46,7 +66,9 @@ public class WeatherService : IWeatherService
         }
     }
 ```
-For obtaining `WeatherResponse` object holding weather data, methods `GetWeatherAsync(double latitude, double longitude)` or `GetWeatherAsync(GeocodingResult city)` are used.
+
+### 🏷️ GetWeatherAsync(double latitude, double longitude)
+Returns a `WeatherResponse` object holding metereological data.
 
 ```csharp
     public async Task<WeatherResponse?> GetWeatherAsync(GeocodingResult city)
@@ -70,32 +92,113 @@ For obtaining `WeatherResponse` object holding weather data, methods `GetWeather
     }
 ```
 
-## Registering the service
-In `MauiProgram.cs` register the service as a singleton using `AddSingleton()` method, enabling us to use dependency injection.
+## 📋 FavoriteService
+This service implements the `IFavoriteService` interface. It contains methods for reading and writing favorites.
+
+It works by using the built-in `Preferences` feature of .NET MAUI, and JSON serialization/deserialization for writing/reading the favorites respectively.
 
 ```csharp
-        public static MauiApp CreateMauiApp()
-        {
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .ConfigureFonts(fonts =>
-                {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
-
-            builder.Services.AddSingleton<IWeatherService, WeatherService>();
-       // ...
+public interface IFavoriteService
+{
+    List<GeocodingResult> GetFavorites();
+    void ToggleFavorite(GeocodingResult city);
+    bool IsFavorite(GeocodingResult city);
+}
 ```
 
-After registering the service, it's used in the constructor of ViewModels, like in `MainViewModel.cs`
+### 🏷️ GetFavorites()
+Returns a `List<GeocodingResult>` parsed from the local user `Preferences`
+
+Returns an empty list if it has no favorites.
+
+📝 Note: It filters and removes null objects, should any corruption occur.
+```csharp
+public List<GeocodingResult> GetFavorites()
+{
+    string json = Preferences.Default.Get("favorites", string.Empty);
+
+    if (string.IsNullOrEmpty(json)) 
+        return new List<GeocodingResult>();
+
+    try
+    {
+        List<GeocodingResult>? list = JsonSerializer.Deserialize<List<GeocodingResult>>(json);
+
+        // remove nulls bcuz json is being an ass
+        return list?.Where(x => x != null).ToList() ?? new List<GeocodingResult>();
+    }
+    catch
+    {
+        return new List<GeocodingResult>();
+    }
+}
+```
+
+### 🏷️ ToggleFavorite(GeocodingResult city)
+Toggles the `Favorite` bindable property of `city` and updates it in `Preferences`
 
 ```csharp
-    private readonly IWeatherService _weatherService; // MauiProgram.cs
+public void ToggleFavorite(GeocodingResult city)
+{
+    List<GeocodingResult> favorites = GetFavorites();
+    GeocodingResult? favorite = favorites.FirstOrDefault(c => c.id == city.id);
 
-    public MainViewModel(IWeatherService weatherService)
+    if (favorite != null)
     {
-        _weatherService = weatherService;
+        city.Favorite = false;
+        favorites.Remove(favorite);
     }
+    else
+    {
+        city.Favorite = true;
+        favorites.Add(city);
+    }
+
+    string json = JsonSerializer.Serialize(favorites);
+    Preferences.Default.Set("favorites", json);
+}
+```
+
+### 🏷️ IsFavorite(GeocodingResult city)
+Returns `true` if favorited, `false` if not.
+
+```csharp
+public bool IsFavorite(GeocodingResult city)
+{
+    List<GeocodingResult> favorites = GetFavorites();
+    GeocodingResult? favorite = favorites.FirstOrDefault(c => c.id == city.id);
+
+    return favorite != null; // true if favorited, false if not
+}
+```
+
+## 🛠️ Registering the service
+In `MauiProgram.cs` register the service as a singleton using `AddSingleton()` method, enabling the use of dependency injection.
+
+```csharp
+public static MauiApp CreateMauiApp()
+{
+    var builder = MauiApp.CreateBuilder();
+    builder
+        .UseMauiApp<App>()
+        .ConfigureFonts(fonts =>
+        {
+            fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+            fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+        });
+
+    builder.Services.AddSingleton<IWeatherService, WeatherService>();
+    builder.Services.AddSingleton<IFavoriteService, FavoriteService>();
+// ...
+```
+
+After registering the service, it's used in the constructor of ViewModels for example, like in `MainViewModel.cs`
+
+```csharp
+private readonly IWeatherService _weatherService; // MauiProgram.cs
+
+public MainViewModel(IWeatherService weatherService)
+{
+    _weatherService = weatherService;
+}
 ```
