@@ -1,4 +1,17 @@
 # 🏗️ View Models
+View Models serve as the brain behind the page, which fetches and works with data to present it in the UI.
+
+- [🏗️ View Models](#️-view-models)
+  - [🕹️ MainViewModel](#️-mainviewmodel)
+    - [📄 Bindable properties](#-bindable-properties)
+    - [🏷️ Methods](#️-methods)
+  - [🕹️ SearchPageViewModel](#️-searchpageviewmodel)
+    - [📄 Bindable properties](#-bindable-properties-1)
+    - [⚡ Commands](#-commands)
+  - [🕹️ FavoritesPageViewModel](#️-favoritespageviewmodel)
+    - [📄 Bindable properties](#-bindable-properties-2)
+    - [⚡ Commands](#-commands-1)
+
 
 ## 🕹️ MainViewModel
 The ViewModel that belongs to `MainPage.xaml`.
