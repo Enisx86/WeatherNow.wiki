@@ -120,8 +120,8 @@ It waits for user input from the search bar or button, then sends a search reque
 public ObservableCollection<GeocodingResult> AvailableCities { get; set; } = new();
 
 public bool IsNotSearching => !IsSearching;
-private string _isSearching = false;
-public string IsSearching
+private bool_isSearching = false;
+public bool IsSearching
 {
     get => _isSearching;
     set {if (_isSearching != value) {_isSearching = value; OnPropertyChanged(nameof(IsSearching));}}
